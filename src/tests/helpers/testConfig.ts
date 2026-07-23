@@ -26,6 +26,9 @@ export function makeTestConfig(
     revealSeconds: 0.45,
     disappearSeconds: 0.7,
     ...overrides,
+    webxr: overrides.webxr ?? {
+      modelHeightMeters: 1.2,
+    },
   };
 }
 

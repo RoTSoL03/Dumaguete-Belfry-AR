@@ -35,6 +35,11 @@ export interface TrackingConfig {
   missTolerance: number;
 }
 
+export interface WebXRConfig {
+  /** Final model height in metres when placed in the visitor's space. */
+  modelHeightMeters: number;
+}
+
 export interface ExperienceConfig {
   title: string;
   subtitle: string;
@@ -50,6 +55,8 @@ export interface ExperienceConfig {
   revealSeconds: number;
   /** Seconds for the light-particle burst when tracking is lost. */
   disappearSeconds: number;
+  /** Settings used only by the optional floor-placement WebXR experience. */
+  webxr: WebXRConfig;
 }
 
 /** Resolve a public/ asset against the deployed base path. */
@@ -88,4 +95,7 @@ export const experienceConfig: ExperienceConfig = {
   },
   revealSeconds: 0.65,
   disappearSeconds: 0.7,
+  webxr: {
+    modelHeightMeters: 6,
+  },
 };

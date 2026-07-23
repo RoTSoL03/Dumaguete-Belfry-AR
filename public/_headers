@@ -1,7 +1,7 @@
 # Netlify/Cloudflare Pages header rules. For other hosts, replicate these in
 # the server config (see README → Deployment).
 /*
-  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Permissions-Policy: camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
 
 # The compiled target and model rarely change — cache aggressively.

@@ -5,7 +5,7 @@
   "description": "Unofficial mobile WebAR experience for the Dumaguete Belfry (image tracking with MindAR + Three.js)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode https",
     "dev:https": "vite --mode https --host",
     "build": "vite build",
     "preview": "vite preview --host",

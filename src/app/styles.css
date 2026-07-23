@@ -118,6 +118,27 @@ body {
   box-shadow: 0 1px 0 var(--gold);
 }
 
+.experience-actions {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.webxr-button {
+  border: 1px solid var(--brown-ink);
+  background: transparent;
+  color: var(--brown-ink);
+  box-shadow: 0 3px 0 var(--stone-shadow);
+}
+
+.webxr-note {
+  margin: 14px auto 0;
+  max-width: 22rem;
+  color: var(--brown-soft);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .landing-footnote {
   margin: 26px auto 0;
   max-width: 22rem;
@@ -140,9 +161,27 @@ body {
   overscroll-behavior: none;
 }
 
+.webxr-screen,
+html.webxr-active,
+html.webxr-active body,
+html.webxr-active #root {
+  background: transparent;
+}
+
 .ar-container {
   position: absolute;
   inset: 0;
+}
+
+.webxr-container,
+.webxr-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.webxr-canvas {
+  display: block;
+  background: transparent;
 }
 
 /* MindAR injects a <video> and a <canvas> and fully manages their geometry:
@@ -195,6 +234,49 @@ body {
   font-size: 0.98rem;
   text-align: center;
   line-height: 1.4;
+}
+
+.capture-button {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: rgba(24, 16, 8, 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.capture-button span {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px rgba(62, 42, 26, 0.18);
+}
+
+.capture-button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.capture-button:disabled {
+  cursor: wait;
+  opacity: 0.45;
+}
+
+.capture-message {
+  margin: 0 0 12px;
+  max-width: min(90vw, 24rem);
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--overlay-ink);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .error-panel {

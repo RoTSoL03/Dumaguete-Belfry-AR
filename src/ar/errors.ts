@@ -8,6 +8,8 @@ export type SessionErrorCode =
   | 'https-required'
   | 'webgl-unavailable'
   | 'browser-unsupported'
+  | 'webxr-unsupported'
+  | 'webxr-hit-test-unavailable'
   | 'target-missing'
   | 'model-missing'
   | 'model-load-failed'
@@ -34,6 +36,10 @@ const FRIENDLY_MESSAGES: Record<SessionErrorCode, string> = {
     'Your browser cannot display 3D graphics (WebGL is unavailable). Try updating your browser.',
   'browser-unsupported':
     'This browser does not support camera-based AR. Please use Chrome on Android or Safari on iPhone.',
+  'webxr-unsupported':
+    'Floor placement is not available on this device. Try Chrome on a compatible Android phone.',
+  'webxr-hit-test-unavailable':
+    'Your device started AR but could not scan for surfaces. Please update Chrome or Google Play Services for AR.',
   'target-missing':
     'The tracking data for this experience could not be loaded. Please try again later.',
   'model-missing':

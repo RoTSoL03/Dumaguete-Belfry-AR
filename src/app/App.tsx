@@ -1,11 +1,14 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
 import { experienceConfig } from '../config/experience';
 import type { SessionStatus } from '../ar/ImageTrackingSession';
+import type { WebXRStatus } from '../ar/WebXRSession';
+import { requestWebXRSession } from '../ar/webxrSupport';
 
 // Lazy-loaded so MindAR/Three.js stay out of the landing-page bundle.
 const ImageTrackingSession = lazy(() => import('../ar/ImageTrackingSession'));
+const WebXRSession = lazy(() => import('../ar/WebXRSession'));
 
-type Screen = 'landing' | 'ar';
+type Screen = 'landing' | 'image-ar' | 'webxr';
 
 const STATUS_MESSAGES: Record<SessionStatus, string> = {
   preparing: 'Preparing camera…',
@@ -14,25 +17,83 @@ const STATUS_MESSAGES: Record<SessionStatus, string> = {
   lost: 'Tracking lost — point back at the Belfry image',
 };
 
+const WEBXR_STATUS_MESSAGES: Record<WebXRStatus, string> = {
+  starting: 'Starting floor placement…',
+  scanning: 'Move your phone slowly to scan the floor',
+  'surface-found': 'Floor found — tap to place the Belfry',
+  placed: 'Belfry placed',
+};
+
 export function App() {
   const [screen, setScreen] = useState<Screen>('landing');
   const [status, setStatus] = useState<SessionStatus>('preparing');
+  const [webxrStatus, setWebXRStatus] = useState<WebXRStatus>('starting');
+  const [webxrSession, setWebXRSession] =
+    useState<Promise<XRSession> | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [captureAction, setCaptureAction] =
+    useState<(() => Promise<void>) | null>(null);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [captureMessage, setCaptureMessage] = useState<string | null>(null);
 
   const handleStart = useCallback(() => {
     setErrorMessage(null);
+    setCaptureAction(null);
+    setCaptureMessage(null);
     setStatus('preparing');
-    setScreen('ar');
+    setScreen('image-ar');
+  }, []);
+
+  const handleWebXRStart = useCallback(() => {
+    setErrorMessage(null);
+    setCaptureAction(null);
+    setCaptureMessage(null);
+    setWebXRStatus('starting');
+    const sessionPromise = requestWebXRSession();
+    // The WebXR component consumes the rejection after it mounts; attach an
+    // immediate handler as well so fast unsupported-device failures are never
+    // reported as unhandled by the browser.
+    sessionPromise.catch(() => undefined);
+    setWebXRSession(sessionPromise);
+    setScreen('webxr');
   }, []);
 
   const handleClose = useCallback(() => {
     setScreen('landing');
     setErrorMessage(null);
+    setWebXRSession(null);
+    setCaptureAction(null);
+    setCaptureMessage(null);
+    setIsCapturing(false);
   }, []);
 
   const handleError = useCallback((message: string) => {
     setErrorMessage(message);
   }, []);
+
+  const handleCaptureReady = useCallback(
+    (capture: (() => Promise<void>) | null) => {
+      setCaptureAction(() => capture);
+    },
+    [],
+  );
+
+  const handleCapture = useCallback(async () => {
+    if (!captureAction || isCapturing) return;
+    setIsCapturing(true);
+    setCaptureMessage(null);
+    try {
+      await captureAction();
+      setCaptureMessage('Photo saved to Downloads.');
+    } catch (error) {
+      setCaptureMessage(
+        error instanceof Error ? error.message : 'The AR photo could not be saved.',
+      );
+    } finally {
+      setIsCapturing(false);
+      window.setTimeout(() => setCaptureMessage(null), 4500);
+    }
+  }, [captureAction, isCapturing]);
 
   if (screen === 'landing') {
     return (
@@ -42,19 +103,31 @@ export function App() {
           <h1 className="landing-title">{experienceConfig.title}</h1>
           <p className="landing-subtitle">{experienceConfig.subtitle}</p>
           <p className="landing-privacy">
-            Your camera is used only on this device to find the Belfry
-            reference image. No photos or video ever leave your phone.
+            Your camera is used only on this device for AR tracking. No photos
+            or video ever leave your phone.
           </p>
           <p className="landing-disclaimer">
             The 3D model is AI-generated for visualization purposes and is
             not a one-to-one accurate representation of the actual belfry.
           </p>
-          <button type="button" className="start-button" onClick={handleStart}>
-            Start Experience
-          </button>
+          <div className="experience-actions">
+            <button type="button" className="start-button" onClick={handleStart}>
+              Start Experience
+            </button>
+            <button
+              type="button"
+              className="start-button webxr-button"
+              onClick={handleWebXRStart}
+            >
+              Place on Floor (WebXR)
+            </button>
+          </div>
+          <p className="webxr-note">
+            Floor placement requires WebXR on a compatible Android device.
+          </p>
           <p className="landing-footnote">
-            This is an independent fan project. It is not affiliated with or
-            endorsed by the City of Dumaguete or any institution.
+            DOST Demo Project meant for demonstration and visualization
+            purposes only.
           </p>
         </div>
       </main>
@@ -62,13 +135,27 @@ export function App() {
   }
 
   return (
-    <main className="ar-screen">
-      {!errorMessage && (
+    <main className={screen === 'webxr' ? 'ar-screen webxr-screen' : 'ar-screen'}>
+      {!errorMessage && screen === 'image-ar' && (
         <Suspense fallback={null}>
           <ImageTrackingSession
             config={experienceConfig}
             onStatus={setStatus}
             onError={handleError}
+            onCaptureReady={handleCaptureReady}
+          />
+        </Suspense>
+      )}
+
+      {!errorMessage && screen === 'webxr' && webxrSession && (
+        <Suspense fallback={null}>
+          <WebXRSession
+            config={experienceConfig}
+            sessionPromise={webxrSession}
+            onStatus={setWebXRStatus}
+            onError={handleError}
+            onEnded={handleClose}
+            onCaptureReady={handleCaptureReady}
           />
         </Suspense>
       )}
@@ -91,9 +178,27 @@ export function App() {
             </button>
           </div>
         ) : (
-          <p className="status-pill" role="status">
-            {STATUS_MESSAGES[status]}
-          </p>
+          <>
+            <button
+              type="button"
+              className="capture-button"
+              onClick={handleCapture}
+              disabled={!captureAction || isCapturing}
+              aria-label="Take AR photo"
+            >
+              <span aria-hidden="true" />
+            </button>
+            {captureMessage && (
+              <p className="capture-message" role="status">
+                {captureMessage}
+              </p>
+            )}
+            <p className="status-pill" role="status">
+              {screen === 'webxr'
+                ? WEBXR_STATUS_MESSAGES[webxrStatus]
+                : STATUS_MESSAGES[status]}
+            </p>
+          </>
         )}
       </div>
     </main>

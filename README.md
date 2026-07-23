@@ -8,13 +8,23 @@ locked to it as the phone moves.
 > **Unofficial.** This is an independent fan project. It is not affiliated
 > with, or endorsed by, the City of Dumaguete or any institution.
 
+## Experiences
+
+- **Image tracking:** point the camera at the Belfry reference image.
+- **WebXR floor placement:** move a compatible Android phone to scan for a
+  surface, wait for the placement reticle, then tap to place the Belfry.
+
+The WebXR mode requires Chrome on an ARCore-compatible Android device. The
+original image-tracking mode remains available on Android Chrome and iPhone
+Safari.
+
 ## Technology
 
 - React + TypeScript + Vite
 - Three.js (rendering) + [MindAR](https://hiukim.github.io/mind-ar-js-doc/) (image tracking)
 - Vitest (tests)
-- No WebXR, ARCore, ARKit, Unity, or native app required — runs in
-  Android Chrome and iPhone Safari.
+- WebXR hit testing for optional floor placement on compatible Android devices
+- No native app is required
 
 All camera frames and tracking stay on-device. Nothing is uploaded, no photos
 are stored, no analytics, no microphone or location access.

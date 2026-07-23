@@ -14,6 +14,7 @@ import {
   type QualityTier,
 } from '../services/deviceQuality';
 import type { LoadedModel } from '../rendering/loadModel';
+import { captureComposite, downloadPhoto } from '../services/capture';
 
 export type SessionStatus = 'preparing' | 'scanning' | 'found' | 'lost';
 
@@ -55,6 +56,7 @@ export interface SessionOptions {
 
 export interface SessionHandle {
   stop(): void;
+  capture(): Promise<void>;
 }
 
 /**
@@ -331,6 +333,14 @@ export async function startImageTrackingSession(
     renderer.render(scene, mindar.camera);
   };
 
+  const capture = async () => {
+    if (stopped) throw new Error('The AR session has ended.');
+    const video = container.querySelector('video');
+    if (!video) throw new Error('The camera is not ready yet.');
+    renderer.render(scene, mindar.camera);
+    downloadPhoto(await captureComposite(video, renderer.domElement, 'element'));
+  };
+
   // Pause tracking + rendering while the tab is hidden or the app is
   // backgrounded; resume when it returns.
   const onVisibilityChange = () => {
@@ -388,13 +398,14 @@ export async function startImageTrackingSession(
     container.replaceChildren(); // remove MindAR's injected video/canvas
   };
 
-  return { stop };
+  return { stop, capture };
 }
 
 interface ImageTrackingSessionProps {
   config: ExperienceConfig;
   onStatus: (status: SessionStatus) => void;
   onError: (message: string) => void;
+  onCaptureReady?: (capture: (() => Promise<void>) | null) => void;
   loadRuntime?: () => Promise<ARRuntime>;
 }
 
@@ -406,6 +417,7 @@ export function ImageTrackingSession({
   config,
   onStatus,
   onError,
+  onCaptureReady,
   loadRuntime,
 }: ImageTrackingSessionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -423,6 +435,7 @@ export function ImageTrackingSession({
           h.stop();
         } else {
           handle = h;
+          onCaptureReady?.(() => h.capture());
         }
       })
       .catch((error) => {
@@ -431,6 +444,7 @@ export function ImageTrackingSession({
 
     return () => {
       cancelled = true;
+      onCaptureReady?.(null);
       handle?.stop();
     };
     // The session is intentionally started exactly once per mount.
