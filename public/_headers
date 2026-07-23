@@ -1,0 +1,11 @@
+# Netlify/Cloudflare Pages header rules. For other hosts, replicate these in
+# the server config (see README → Deployment).
+/*
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  X-Content-Type-Options: nosniff
+
+# The compiled target and model rarely change — cache aggressively.
+/targets/*
+  Cache-Control: public, max-age=86400
+/models/*
+  Cache-Control: public, max-age=86400

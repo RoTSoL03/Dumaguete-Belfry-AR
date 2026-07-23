@@ -1,0 +1,48 @@
+{
+  "name": "dumaguete-belfry-ar-unofficial",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Unofficial mobile WebAR experience for the Dumaguete Belfry (image tracking with MindAR + Three.js)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:https": "vite --mode https --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "compile-target": "node scripts/compile-target.mjs",
+    "generate:placeholder-model": "node scripts/generate-placeholder-model.mjs",
+    "generate:placeholder-target": "node scripts/generate-placeholder-target.mjs"
+  },
+  "overrides": {
+    "canvas": "file:./stubs/empty-canvas"
+  },
+  "dependencies": {
+    "mind-ar": "^1.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "0.160.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.4.6",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "0.160.0",
+    "@typescript-eslint/eslint-plugin": "^7.13.1",
+    "@typescript-eslint/parser": "^7.13.1",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "eslint-plugin-react-refresh": "^0.4.7",
+    "jsdom": "^24.1.0",
+    "typescript": "~5.4.5",
+    "vite": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

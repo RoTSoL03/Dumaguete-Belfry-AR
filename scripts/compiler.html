@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindAR Target Compiler — Dumaguete Belfry AR</title>
+    <style>
+      body {
+        font-family: Georgia, serif;
+        background: #f3e9d6;
+        color: #3e2a1a;
+        max-width: 640px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      button {
+        min-height: 44px;
+        padding: 10px 24px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      #log {
+        white-space: pre-wrap;
+        font-family: monospace;
+        font-size: 0.85rem;
+        background: #fff8ea;
+        padding: 12px;
+        border-radius: 8px;
+        min-height: 80px;
+      }
+      img { max-width: 240px; display: block; margin: 12px 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Image target compiler</h1>
+    <p>
+      Compiles a reference image into <code>belfry-target.mind</code> using the
+      MindAR compiler, entirely in this browser. Pick the source image (default:
+      the bundled placeholder), wait for compilation, then save the downloaded
+      file to <code>public/targets/belfry-target.mind</code>.
+    </p>
+    <p>
+      <input type="file" id="file" accept="image/*" />
+      <button id="compile-default" type="button">Compile bundled source image</button>
+    </p>
+    <img id="preview" alt="" />
+    <div id="log">Waiting…</div>
+    <script type="module" src="/scripts/compiler-app.js"></script>
+  </body>
+</html>

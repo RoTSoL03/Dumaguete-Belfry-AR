@@ -1,0 +1,6 @@
+{
+  "name": "canvas",
+  "version": "2.11.2",
+  "description": "Empty stub replacing node-canvas. MindAR only needs node-canvas for its Node offline compiler; this project compiles targets in the browser instead, and the browser AR runtime never touches this package.",
+  "main": "index.js"
+}

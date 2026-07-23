@@ -1,0 +1,213 @@
+/* ---------------------------------------------------------------------------
+   Dumaguete Belfry AR (Unofficial) — heritage-inspired mobile-first styles
+   Palette: warm sandstone, dark brown text, subtle gold accents.
+--------------------------------------------------------------------------- */
+
+:root {
+  --sandstone: #f3e9d6;
+  --sandstone-deep: #e6d5b8;
+  --stone-shadow: #cbb389;
+  --brown-ink: #3e2a1a;
+  --brown-soft: #6b5138;
+  --gold: #b08d3f;
+  --gold-soft: #d4b877;
+  --overlay-ink: rgba(24, 16, 8, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: linear-gradient(180deg, var(--sandstone) 0%, var(--sandstone-deep) 100%);
+  color: var(--brown-ink);
+  min-height: 100svh;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+/* ------------------------------- Landing --------------------------------- */
+
+.landing {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.landing-card {
+  max-width: 26rem;
+  width: 100%;
+}
+
+.landing-badge {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.landing-title {
+  margin: 0 0 6px;
+  font-size: clamp(1.9rem, 7vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.landing-subtitle {
+  margin: 0 0 20px;
+  color: var(--brown-soft);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.landing-privacy {
+  margin: 0 auto 14px;
+  max-width: 22rem;
+  color: var(--brown-soft);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.landing-disclaimer {
+  margin: 0 auto 28px;
+  max-width: 22rem;
+  color: var(--brown-soft);
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+.start-button {
+  min-width: 220px;
+  min-height: 52px; /* comfortably above the 44px touch minimum */
+  padding: 14px 32px;
+  border: none;
+  border-radius: 10px;
+  background: var(--brown-ink);
+  color: var(--sandstone);
+  font-family: inherit;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--gold);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.start-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--gold);
+}
+
+.landing-footnote {
+  margin: 26px auto 0;
+  max-width: 22rem;
+  color: var(--brown-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* ------------------------------- AR screen ------------------------------- */
+
+.ar-screen {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background: #000;
+  overflow: hidden;
+  /* Prevent scroll/zoom gestures while AR is active. */
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.ar-container {
+  position: absolute;
+  inset: 0;
+}
+
+/* MindAR injects a <video> and a <canvas> and fully manages their geometry:
+   it implements the aspect-preserving cover-crop itself by oversizing the
+   video and offsetting it with negative top/left that exactly match the 3D
+   camera projection. Overriding width/height/object-fit here desyncs the
+   camera feed from the rendered model and misplaces the video — don't. */
+
+.ar-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.ar-overlay > * {
+  pointer-events: auto;
+}
+
+.close-button {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--overlay-ink);
+  color: var(--sandstone);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.status-pill {
+  margin: 0;
+  max-width: min(90vw, 24rem);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--overlay-ink);
+  border: 1px solid var(--gold-soft);
+  color: #fff;
+  font-size: 0.98rem;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.error-panel {
+  max-width: min(90vw, 24rem);
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--sandstone);
+  color: var(--brown-ink);
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.error-panel p {
+  margin: 0 0 16px;
+}
