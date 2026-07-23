@@ -3,6 +3,7 @@ import { experienceConfig } from '../config/experience';
 import type { SessionStatus } from '../ar/ImageTrackingSession';
 import type { WebXRStatus } from '../ar/WebXRSession';
 import { requestWebXRSession } from '../ar/webxrSupport';
+import { isIOSDevice, useIOSQuickLook } from '../ar/iosQuickLook';
 
 // Lazy-loaded so MindAR/Three.js stay out of the landing-page bundle.
 const ImageTrackingSession = lazy(() => import('../ar/ImageTrackingSession'));
@@ -35,6 +36,13 @@ export function App() {
     useState<(() => Promise<void>) | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
   const [captureMessage, setCaptureMessage] = useState<string | null>(null);
+  const [isQuickLookLaunching, setIsQuickLookLaunching] = useState(false);
+  const iosDevice = isIOSDevice();
+  const iosQuickLook = useIOSQuickLook({
+    enabled: iosDevice,
+    modelUrl: experienceConfig.modelUrl,
+    modelHeightMeters: experienceConfig.webxr.modelHeightMeters,
+  });
 
   const handleStart = useCallback(() => {
     setErrorMessage(null);
@@ -48,6 +56,22 @@ export function App() {
     setErrorMessage(null);
     setCaptureAction(null);
     setCaptureMessage(null);
+
+    if (iosDevice) {
+      setIsQuickLookLaunching(true);
+      void iosQuickLook
+        .launch()
+        .catch((error: unknown) => {
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : 'Apple AR Quick Look could not be started.',
+          );
+        })
+        .finally(() => setIsQuickLookLaunching(false));
+      return;
+    }
+
     setWebXRStatus('starting');
     const sessionPromise = requestWebXRSession();
     // The WebXR component consumes the rejection after it mounts; attach an
@@ -56,7 +80,7 @@ export function App() {
     sessionPromise.catch(() => undefined);
     setWebXRSession(sessionPromise);
     setScreen('webxr');
-  }, []);
+  }, [iosDevice, iosQuickLook]);
 
   const handleClose = useCallback(() => {
     setScreen('landing');
@@ -65,6 +89,7 @@ export function App() {
     setCaptureAction(null);
     setCaptureMessage(null);
     setIsCapturing(false);
+    setIsQuickLookLaunching(false);
   }, []);
 
   const handleError = useCallback((message: string) => {
@@ -118,13 +143,28 @@ export function App() {
               type="button"
               className="start-button webxr-button"
               onClick={handleWebXRStart}
+              disabled={
+                iosDevice &&
+                (iosQuickLook.status !== 'ready' || isQuickLookLaunching)
+              }
             >
-              Place on Floor (WebXR)
+              {isQuickLookLaunching
+                ? 'Opening iPhone AR…'
+                : 'Place on Floor'}
             </button>
           </div>
           <p className="webxr-note">
-            Floor placement requires WebXR on a compatible Android device.
+            {iosDevice && iosQuickLook.status === 'loading'
+              ? 'Preparing Apple AR Quick Look…'
+              : iosDevice && iosQuickLook.status === 'unavailable'
+                ? 'Apple AR Quick Look is unavailable on this device. Try Safari on an AR-capable iPhone or iPad.'
+                : 'Uses WebXR on Android and Apple AR Quick Look on iPhone or iPad.'}
           </p>
+          {errorMessage && (
+            <p className="landing-error" role="alert">
+              {errorMessage}
+            </p>
+          )}
           <p className="landing-footnote">
             DOST Demo Project meant for demonstration and visualization
             purposes only.

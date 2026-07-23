@@ -118,6 +118,11 @@ body {
   box-shadow: 0 1px 0 var(--gold);
 }
 
+.start-button:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
 .experience-actions {
   display: grid;
   justify-items: center;
@@ -136,6 +141,14 @@ body {
   max-width: 22rem;
   color: var(--brown-soft);
   font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.landing-error {
+  margin: 14px auto 0;
+  max-width: 22rem;
+  color: #8a241e;
+  font-size: 0.84rem;
   line-height: 1.4;
 }
 

@@ -8,6 +8,8 @@ import App from '../app/App';
 // covered in session.test.ts; here we verify App's flow around it.
 const sessionMount = vi.fn();
 const webxrSessionMount = vi.fn();
+const quickLookActivate = vi.fn(() => Promise.resolve());
+let iosDevice = false;
 let simulate: {
   status?: (s: string) => void;
   error?: (m: string) => void;
@@ -57,10 +59,20 @@ vi.mock('../ar/webxrSupport', () => ({
   requestWebXRSession: () => Promise.resolve({}),
 }));
 
+vi.mock('../ar/iosQuickLook', () => ({
+  isIOSDevice: () => iosDevice,
+  useIOSQuickLook: () => ({
+    status: 'ready',
+    launch: quickLookActivate,
+  }),
+}));
+
 describe('App', () => {
   beforeEach(() => {
     sessionMount.mockClear();
     webxrSessionMount.mockClear();
+    quickLookActivate.mockClear();
+    iosDevice = false;
     simulate = {};
   });
 
@@ -130,6 +142,18 @@ describe('App', () => {
       screen.getByRole('button', { name: /take ar photo/i }),
     ).toBeEnabled();
     expect(sessionMount).not.toHaveBeenCalled();
+  });
+
+  it('opens native Apple AR instead of WebXR on iPhone and iPad', async () => {
+    iosDevice = true;
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /place on floor/i }));
+
+    await waitFor(() => expect(quickLookActivate).toHaveBeenCalledTimes(1));
+    expect(webxrSessionMount).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('webxr-container')).not.toBeInTheDocument();
   });
 
   it('shows each tracking status message', async () => {
